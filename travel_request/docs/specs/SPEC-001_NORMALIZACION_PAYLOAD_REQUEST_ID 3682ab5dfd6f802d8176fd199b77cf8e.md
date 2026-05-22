@@ -1,3 +1,5 @@
+# SPEC-001_NORMALIZACION_PAYLOAD_REQUEST_ID
+
 # SPEC-001 — Normalización de payload, request_id y resúmenes por área
 
 ## 1. Resumen ejecutivo
@@ -48,7 +50,7 @@ Agregar campos calculados antes del envío para que cada submission en Formspree
 ## 5. Archivos involucrados
 
 | Archivo | Acción esperada |
-|---|---|
+| --- | --- |
 | index.html | Modificar lógica de envío y payload |
 | styles.css | Sin cambios esperados |
 | main.js | Sin cambios esperados, salvo que decidas mover funciones mínimas |
@@ -63,7 +65,7 @@ Antes del envío, el sistema debe generar un `request_id` único.
 
 Formato sugerido:
 
-```text
+```
 TRV-YYYYMMDD-HHMMSS-XXXX
 ```
 
@@ -81,13 +83,40 @@ Antes del envío, el sistema debe agregar:
 
 Valores sugeridos:
 
-```text
+```
 request_status = submitted
 request_version = 1
 request_type = new_travel_request
 ```
 
-### RF-003 — Clasificación por área
+### RF-003 — Rediseño del campo de anticipo (Anticipo para Recurso Foráneo)
+
+El campo de anticipo actual (`advance_required` + `advance_amount` + `advance_currency`) debe ser reemplazado por una estructura de **dos secciones**, alineada al formulario físico de referencia:
+
+#### Sección A — Decisión de anticipo
+
+- Campo: `advance_required`
+- Tipo: checkbox o radio SI / NO
+- Etiqueta: **¿REQUIERE ANTICIPO PARA RECURSO FORANEO?**
+- Obligatorio: Sí
+- Área: ACCOUNTING / HR
+
+#### Sección B — Detalle según días de viaje *(condicional)*
+
+- Se muestra únicamente si `advance_required = SI`
+- Campo: `advance_days`
+- Tipo: text (o number)
+- Etiqueta: **(según # días de viaje)**
+- Obligatorio: Condicional (si la Sección A es SI)
+- Área: ACCOUNTING / HR
+- Reemplaza completamente a `advance_amount` y `advance_currency`
+
+> **Nota de migración:** Los campos `advance_amount` y `advance_currency` quedan **deprecados** en esta iteración. No deben enviarse en el payload. El diccionario de datos (05_DICCIONARIO_DATOS_INICIAL) debe actualizarse en consecuencia.
+> 
+
+---
+
+### RF-004 — Clasificación por área
 
 Antes del envío, el sistema debe calcular:
 
@@ -102,7 +131,7 @@ Reglas sugeridas:
 - `requires_accounting = true` si hay anticipo, proyecto o centro de costos de carga.
 - `requires_hr = true` si hay vacaciones, viaje internacional, seguro o campos relacionados con RH.
 
-### RF-004 — Resúmenes por área
+### RF-005 — Resúmenes por área
 
 Antes del envío, el sistema debe agregar:
 
@@ -140,16 +169,20 @@ No se deben exponer credenciales ni tokens.
 
 ## 8. Criterios de aceptación
 
-- [ ] El formulario sigue validando correctamente todos los pasos.
-- [ ] El envío a Formspree sigue usando `fetch`.
-- [ ] La submission incluye `request_id`.
-- [ ] La submission incluye `request_created_at`.
-- [ ] La submission incluye `request_status` con valor `submitted`.
-- [ ] La submission incluye `request_version` con valor `1`.
-- [ ] La submission incluye `request_type` con valor `new_travel_request`.
-- [ ] La submission incluye banderas por área.
-- [ ] La submission incluye resúmenes por área.
-- [ ] El resumen final visual no se rompe.
+- [ ]  El formulario sigue validando correctamente todos los pasos.
+- [ ]  El envío a Formspree sigue usando `fetch`.
+- [ ]  La submission incluye `request_id`.
+- [ ]  La submission incluye `request_created_at`.
+- [ ]  La submission incluye `request_status` con valor `submitted`.
+- [ ]  La submission incluye `request_version` con valor `1`.
+- [ ]  La submission incluye `request_type` con valor `new_travel_request`.
+- [ ]  La submission incluye banderas por área.
+- [ ]  La submission incluye resúmenes por área.
+- [ ]  El campo `advance_required` se envía como `SI` o `NO`.
+- [ ]  El campo `advance_days` se envía solo si `advance_required = SI`.
+- [ ]  Los campos `advance_amount` y `advance_currency` **no** se envían en el payload.
+- [ ]  La Sección B (días) aparece y desaparece correctamente según la respuesta de la Sección A.
+- [ ]  El resumen final visual no se rompe.
 
 ---
 
@@ -168,7 +201,18 @@ Completar una solicitud nacional sin anticipo y verificar que:
 Completar una solicitud con anticipo y verificar que:
 
 - `requires_accounting = true`
-- `accounting_summary` incluye monto y moneda
+- `advance_required = SI`
+- `advance_days` contiene el número de días capturado
+- `accounting_summary` incluye los días de viaje
+- Los campos `advance_amount` y `advance_currency` **no** están presentes en la submission
+
+### Caso 2b — Solicitud sin anticipo
+
+Completar una solicitud seleccionando NO en anticipo y verificar que:
+
+- `advance_required = NO`
+- `advance_days` **no** se envía (campo oculto)
+- La Sección B no es visible en el formulario
 
 ### Caso 3 — Solicitud internacional a Estados Unidos
 
@@ -189,7 +233,7 @@ Completar un viaje multi-destino y verificar que:
 ## 10. Riesgos
 
 | Riesgo | Impacto | Mitigación |
-|---|---:|---|
+| --- | --- | --- |
 | Duplicar IDs si se genera mal | Medio | Usar fecha/hora + sufijo aleatorio |
 | Romper payload existente | Alto | Solo usar `append`, no renombrar campos |
 | Resúmenes demasiado largos | Bajo | Mantener formato compacto y legible |
