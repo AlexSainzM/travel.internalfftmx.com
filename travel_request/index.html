@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitud de Viaje FFT - Formulario Multi-step</title>
+  <meta name="description" content="Formulario escalable de solicitud de viaje para FFT México.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background-color: #f8fafc; }
+    .step-indicator .circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid #cbd5e1; color: #64748b; font-weight: 700; background: #fff;
+    }
+    .step-indicator .circle.active { border-color: #0d6efd; color: #0d6efd; box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12); }
+    .step-indicator .circle.completed { border-color: #198754; background: #198754; color: #fff; }
+    .step-indicator .line { height: 3px; width: 48px; background: #cbd5e1; border-radius: 3px; }
+    .step-indicator .line.completed { background: #198754; }
+    .form-step {
+      display: none; opacity: 0; transform: translateY(8px);
+      transition: opacity .25s ease, transform .25s ease;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;
+    }
+    .form-step.active { display: block; opacity: 1; transform: translateY(0); }
+    .step-subtitle { color: #64748b; margin-bottom: 1.25rem; }
+
+    .trip-type-group { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .trip-type-btn {
+      flex: 1; min-width: 150px; border: 2px solid #e2e8f0; border-radius: 10px; background: #fff;
+      padding: .85rem; font-weight: 600; color: #475569; transition: all .2s ease;
+    }
+    .trip-type-btn:hover { border-color: #93c5fd; background: #f8fbff; }
+    .trip-type-btn.active { border-color: #0d6efd; background: #eef5ff; color: #0d6efd; }
+
+    .segment-card { border: 1px solid #e2e8f0; border-radius: 10px; background: #fbfdff; padding: 1rem; margin-top: 1rem; }
+    .service-toggle { border: 1px solid #dbe2ea; border-radius: 8px; padding: .45rem .75rem; font-weight: 600; cursor: pointer; background: #fff; }
+    .service-toggle.active-flight, .service-toggle.active-car, .service-toggle.active-hotel { border-color: #0d6efd; color: #0d6efd; }
+    .service-panel { display: none; border: 1px dashed #d7dee8; border-radius: 10px; padding: 1rem; margin-top: .75rem; background: #fff; }
+    .service-panel.visible { display: block; }
+    .service-panel-title { font-size: .95rem; font-weight: 700; margin-bottom: .75rem; color: #334155; }
+    .btn-remove-segment { border: 1px solid #f3b2b2; color: #dc3545; background: #fff; border-radius: 6px; padding: .2rem .6rem; font-size: .85rem; }
+
+    .alert-inline-error { display: none; }
+    .alert-inline-error.show { display: block; }
+    .dynamic-block {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-4px);
+      transition: max-height .3s ease, opacity .25s ease, transform .25s ease, margin-top .25s ease;
+      margin-top: 0;
+    }
+    .dynamic-block.show {
+      max-height: 560px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: .75rem;
+    }
+    .summary-section .summary-dl { margin-bottom: 0; }
+    .summary-section .summary-dl dt { color: #64748b; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; }
+    .summary-section .summary-dl dd { margin-bottom: .5rem; }
+    .summary-section .summary-dl dd:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top px-3 px-md-5" style="background-color: #009d80;">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#" aria-label="FFT México Logo">
+          <img src="../../assets/img/primaryGreenBGLogo.png" alt="FFT México" height="30" class="d-inline-block align-text-top">
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="../../index.html">
+                <i class="bi bi-arrow-left-circle me-1"></i>Volver a Servicios Internos
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container pt-5 mt-5">
+      <div class="row">
+        <div class="col-lg-10 mx-auto">
+          <h1 class="display-6 fw-bold mb-3">Solicitud de Viaje FFT</h1>
+          <div class="alert alert-info border-0 shadow-sm mb-3" role="alert">
+            <i class="bi bi-shield-check fs-5 me-2"></i>
+            Formulario multi-step escalable para gestión de viajes corporativos.
+          </div>
+          <div class="alert alert-warning border-0 shadow-sm">
+            <i class="bi bi-asterisk text-danger"></i> <strong>Campos requeridos</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="_form" class="container py-4 py-md-5">
+    <div class="row mb-5">
+      <div class="col-lg-10 mx-auto">
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body">
+            <div class="step-indicator d-flex flex-wrap align-items-center justify-content-center gap-2 mb-2" id="stepIndicator"></div>
+            <p class="text-center text-muted mb-0" id="stepLabel">Paso 1 de 5</p>
+          </div>
+        </div>
+
+        <form id="travelForm" method="POST" action="https://formspree.io/f/your-endpoint-id" novalidate>
+          <div class="alert alert-danger alert-inline-error mb-3" id="stepValidationMessage" role="alert"></div>
+
+          <section class="form-step active" data-step="1">
+            <h2 class="h4 mb-2">Step 1: Applicant Information</h2>
+            <p class="step-subtitle">Datos del solicitante asociados a su perfil en FFT.</p>
+
+            <div class="card border-0 bg-light-subtle">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Datos del solicitante</h3>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="fullName" class="form-label">Nombre completo <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="fullName" name="full_name" placeholder="Nombre y apellidos" required autocomplete="name">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="corporateEmail" class="form-label">Correo corporativo <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="corporateEmail" name="email" placeholder="nombre@fft.mx" required autocomplete="email">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="jobPosition" class="form-label">Puesto <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="jobPosition" name="job_position" placeholder="Ej: Coordinador de Operaciones" required>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="costCenter" class="form-label">Centro de costos (del solicitante) <span class="text-danger">*</span></label>
+                    <select class="form-select" id="costCenter" name="cost_center" required>
+                      <option value="">Selecciona...</option>
+                      <option value="CC-1001">CC-1001 Administración</option>
+                      <option value="CC-2002">CC-2002 Operaciones</option>
+                      <option value="CC-3003">CC-3003 Comercial</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="department" class="form-label">Departamento <span class="text-danger">*</span></label>
+                    <select class="form-select" id="department" name="department" required>
+                      <option value="">Selecciona...</option>
+                      <option value="finanzas">Finanzas</option>
+                      <option value="operaciones">Operaciones</option>
+                      <option value="tecnologia">Tecnología</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-step" data-step="2">
+            <h2 class="h4 mb-2">Step 2: General Travel Information</h2>
+            <p class="step-subtitle">Fechas, motivo del viaje y cómo se contabilizará el gasto.</p>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Fechas del viaje</h3>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="departureDate" class="form-label">Fecha de salida <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="departureDate" name="departure_date" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="returnDate" class="form-label">Fecha de regreso <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="returnDate" name="return_date" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Motivo del viaje</h3>
+                <label for="travelPurpose" class="form-label">Propósito del viaje <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="travelPurpose" name="travel_purpose" rows="4" minlength="10" placeholder="Describe el objetivo del viaje (mínimo 10 caracteres)." required></textarea>
+                <div class="form-text">Mínimo 10 caracteres.</div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Asignación del viaje</h3>
+                <label class="form-label d-block mb-2">¿A dónde se cargará este viaje? <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="assignment_type" id="chargeCostCenter" value="centro_costos">
+                    <label class="form-check-label" for="chargeCostCenter">Centro de Costos</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="assignment_type" id="chargeProject" value="proyecto">
+                    <label class="form-check-label" for="chargeProject">Proyecto</label>
+                  </div>
+                </div>
+
+                <div id="chargeCostCenterBlock" class="dynamic-block">
+                  <label for="chargeCostCenterSelect" class="form-label">Selecciona Centro de Costos <span class="text-danger">*</span></label>
+                  <select class="form-select" id="chargeCostCenterSelect" name="assignment_cost_center">
+                    <option value="">Selecciona...</option>
+                    <option value="CC-1001">CC-1001 Administración</option>
+                    <option value="CC-2002">CC-2002 Operaciones</option>
+                    <option value="CC-3003">CC-3003 Comercial</option>
+                  </select>
+                </div>
+
+                <div id="projectNumberBlock" class="dynamic-block">
+                  <label for="projectNumber" class="form-label">Número de Proyecto <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="projectNumber" name="project_number" placeholder="Ej: PRJ-2026-001">
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Tipo de viaje</h3>
+                <label class="form-label d-block mb-2">Tipo de viaje <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="travel_type" id="travelTypeNational" value="nacional">
+                    <label class="form-check-label" for="travelTypeNational">Nacional</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="travel_type" id="travelTypeInternational" value="internacional">
+                    <label class="form-check-label" for="travelTypeInternational">Internacional</label>
+                  </div>
+                </div>
+
+                <div id="internationalBlock" class="dynamic-block">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="passportExpirationDate" class="form-label">Vigencia de pasaporte <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" id="passportExpirationDate" name="passport_expiration_date">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label d-block">¿Viaja a Estados Unidos? <span class="text-danger">*</span></label>
+                      <div class="d-flex flex-wrap gap-4 pt-1">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="travel_to_usa" id="travelToUsaYes" value="si">
+                          <label class="form-check-label" for="travelToUsaYes">Sí</label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="travel_to_usa" id="travelToUsaNo" value="no">
+                          <label class="form-check-label" for="travelToUsaNo">No</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="visaBlock" class="dynamic-block">
+                    <label for="visaExpirationDate" class="form-label">Vigencia de visa <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="visaExpirationDate" name="visa_expiration_date">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-step" data-step="3">
+            <h2 class="h4 mb-2">Step 3: Travel Itinerary</h2>
+            <p class="step-subtitle">Selecciona el tipo de viaje y configura cada tramo con los servicios requeridos.</p>
+
+            <div class="mb-3">
+              <label class="form-label text-uppercase small fw-bold text-muted">Tipo de viaje</label>
+              <div class="trip-type-group">
+                <button class="trip-type-btn" type="button" data-type="one_way">➡️ Solo Ida</button>
+                <button class="trip-type-btn" type="button" data-type="round_trip">🔄 Ida y Vuelta</button>
+                <button class="trip-type-btn" type="button" data-type="multi">🌐 Multi-destino</button>
+              </div>
+              <input type="hidden" id="hiddenItineraryTripType" name="itinerary_trip_type" value="" disabled>
+            </div>
+
+            <div id="segments-wrapper" class="d-none">
+              <div id="segments-container"></div>
+              <button class="btn btn-outline-primary mt-3" type="button" id="btnAddSegment">＋ Agregar Tramo</button>
+            </div>
+          </section>
+
+          <section class="form-step" data-step="4">
+            <h2 class="h4 mb-2">Step 4: HR &amp; Additional Details</h2>
+            <p class="step-subtitle">Seguros, anticipos y detalles adicionales para Recursos Humanos.</p>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Seguro de viaje / vida</h3>
+                <label class="form-label d-block mb-2">¿Tiene seguro de viaje/seguro de vida? <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="insurance" id="travelInsuranceYes" value="si">
+                    <label class="form-check-label" for="travelInsuranceYes">Sí</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="insurance" id="travelInsuranceNo" value="no">
+                    <label class="form-check-label" for="travelInsuranceNo">No</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Anticipo</h3>
+                <label class="form-label d-block mb-2">¿Requiere anticipo para gastos foráneos? <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="advance_required" id="travelAdvanceYes" value="si">
+                    <label class="form-check-label" for="travelAdvanceYes">Sí</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="advance_required" id="travelAdvanceNo" value="no">
+                    <label class="form-check-label" for="travelAdvanceNo">No</label>
+                  </div>
+                </div>
+                <div id="travelAdvanceFieldsBlock" class="dynamic-block">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="advanceAmount" class="form-label">Monto aproximado <span class="text-danger">*</span></label>
+                      <input type="number" class="form-control" id="advanceAmount" name="advance_amount" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="col-md-6">
+                      <label for="advanceCurrency" class="form-label">Moneda <span class="text-danger">*</span></label>
+                      <select class="form-select" id="advanceCurrency" name="advance_currency">
+                        <option value="">Selecciona...</option>
+                        <option value="MXN">MXN</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Vacaciones</h3>
+                <label class="form-label d-block mb-2">¿Tomará vacaciones durante este viaje? <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="vacation" id="vacationDuringTripYes" value="si">
+                    <label class="form-check-label" for="vacationDuringTripYes">Sí</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="vacation" id="vacationDuringTripNo" value="no">
+                    <label class="form-check-label" for="vacationDuringTripNo">No</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Detalles adicionales</h3>
+                <label for="specialRequirements" class="form-label">Requerimientos especiales</label>
+                <textarea class="form-control" id="specialRequirements" name="special_requirements" rows="4" placeholder="Ej: necesidades de accesibilidad, preferencias de asiento, etc."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-step" data-step="5">
+            <div id="step5Body">
+              <h2 class="h4 mb-2">Step 5: Final Summary</h2>
+              <p class="step-subtitle">Revisa la información antes de enviar la solicitud.</p>
+              <div id="finalSummaryContainer" class="mb-4" aria-live="polite"></div>
+              <div id="step5SubmitRow" class="d-flex flex-column flex-sm-row gap-2 justify-content-between align-items-stretch align-items-sm-center pt-2 border-top">
+                <p class="small text-muted mb-0">Al enviar se validará nuevamente todo el formulario.</p>
+                <button type="submit" class="btn btn-success btn-lg" id="btnSubmitRequest">Enviar solicitud</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary" id="btnPrev">← Previous</button>
+            <button type="button" class="btn btn-primary" id="btnNext">Next →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center py-4 bg-dark text-light mt-5">
+    <div class="container">
+      <p class="mb-1">&copy; 2024 FFT México. Todos los derechos reservados.</p>
+      <p class="mb-0 small text-muted">Solicitud de Viaje FFT</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+  <script>
+    const totalSteps = 5;
+    let currentStep = 1;
+    let tripType = "";
+    let segmentCount = 0;
+
+    const travelForm = document.getElementById("travelForm");
+    const steps = [...document.querySelectorAll(".form-step")];
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const stepLabel = document.getElementById("stepLabel");
+    const stepIndicator = document.getElementById("stepIndicator");
+    const stepValidationMessage = document.getElementById("stepValidationMessage");
+    const hiddenItineraryTripType = document.getElementById("hiddenItineraryTripType");
+    const fullNameInput = document.getElementById("fullName");
+    const corporateEmailInput = document.getElementById("corporateEmail");
+    const jobPositionInput = document.getElementById("jobPosition");
+    const costCenterSelect = document.getElementById("costCenter");
+    const departmentSelect = document.getElementById("department");
+    const departureDateInput = document.getElementById("departureDate");
+    const returnDateInput = document.getElementById("returnDate");
+    const travelPurposeTextarea = document.getElementById("travelPurpose");
+    const assignmentTypeInputs = [...document.querySelectorAll('input[name="assignment_type"]')];
+    const chargeCostCenterBlock = document.getElementById("chargeCostCenterBlock");
+    const projectNumberBlock = document.getElementById("projectNumberBlock");
+    const chargeCostCenterSelect = document.getElementById("chargeCostCenterSelect");
+    const projectNumberInput = document.getElementById("projectNumber");
+    const travelTypeInputs = [...document.querySelectorAll('input[name="travel_type"]')];
+    const internationalBlock = document.getElementById("internationalBlock");
+    const passportExpirationDateInput = document.getElementById("passportExpirationDate");
+    const travelToUsaInputs = [...document.querySelectorAll('input[name="travel_to_usa"]')];
+    const visaBlock = document.getElementById("visaBlock");
+    const visaExpirationDateInput = document.getElementById("visaExpirationDate");
+
+    const segmentsWrapper = document.getElementById("segments-wrapper");
+    const segmentsContainer = document.getElementById("segments-container");
+    const btnAddSegment = document.getElementById("btnAddSegment");
+    const tripTypeButtons = [...document.querySelectorAll(".trip-type-btn")];
+
+    const travelAdvanceFieldsBlock = document.getElementById("travelAdvanceFieldsBlock");
+    const advanceAmountInput = document.getElementById("advanceAmount");
+    const advanceCurrencySelect = document.getElementById("advanceCurrency");
+    const specialRequirementsTextarea = document.getElementById("specialRequirements");
+    const finalSummaryContainer = document.getElementById("finalSummaryContainer");
+
+    function toggleDynamicBlock(element, shouldShow) {
+      element.classList.toggle("show", shouldShow);
+    }
+
+    function getSelectedValue(name) {
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      return selected ? selected.value : "";
+    }
+
+    function resetRadioGroup(name) {
+      document.querySelectorAll(`input[name="${name}"]`).forEach((input) => { input.checked = false; });
+    }
+
+    function syncSubmitDisabledStates() {
+      const assignmentType = getSelectedValue("assignment_type");
+      chargeCostCenterSelect.disabled = assignmentType !== "centro_costos";
+      projectNumberInput.disabled = assignmentType !== "proyecto";
+
+      const travelType = getSelectedValue("travel_type");
+      const isInternational = travelType === "internacional";
+      passportExpirationDateInput.disabled = !isInternational;
+      travelToUsaInputs.forEach((r) => { r.disabled = !isInternational; });
+      const toUsa = getSelectedValue("travel_to_usa");
+      visaExpirationDateInput.disabled = !isInternational || toUsa !== "si";
+
+      const advanceReq = getSelectedValue("advance_required");
+      advanceAmountInput.disabled = advanceReq !== "si";
+      advanceCurrencySelect.disabled = advanceReq !== "si";
+
+      document.querySelectorAll(".segment-card").forEach((card) => {
+        const idx = card.dataset.index;
+        ["flight", "car", "hotel"].forEach((svc) => {
+          const panel = document.getElementById(`panel-${svc}-${idx}`);
+          const chk = document.getElementById(`chk-${svc}-${idx}`);
+          if (!panel || !chk) return;
+          const enablePanel = chk.checked;
+          panel.querySelectorAll("input, select, textarea").forEach((el) => {
+            el.disabled = !enablePanel;
+          });
+        });
+      });
+
+      if (hiddenItineraryTripType) {
+        hiddenItineraryTripType.disabled = !tripType;
+        if (tripType) hiddenItineraryTripType.value = tripType;
+        else hiddenItineraryTripType.value = "";
+      }
+    }
+
+    function syncTravelChargeType() {
+      const selectedChargeType = getSelectedValue("assignment_type");
+      const isCostCenter = selectedChargeType === "centro_costos";
+      const isProject = selectedChargeType === "proyecto";
+
+      toggleDynamicBlock(chargeCostCenterBlock, isCostCenter);
+      toggleDynamicBlock(projectNumberBlock, isProject);
+
+      if (!isCostCenter) chargeCostCenterSelect.value = "";
+      if (!isProject) projectNumberInput.value = "";
+      syncSubmitDisabledStates();
+    }
+
+    function syncTravelType() {
+      const selectedTravelType = getSelectedValue("travel_type");
+      const isInternational = selectedTravelType === "internacional";
+      toggleDynamicBlock(internationalBlock, isInternational);
+
+      if (!isInternational) {
+        passportExpirationDateInput.value = "";
+        resetRadioGroup("travel_to_usa");
+        syncTravelToUsa();
+      }
+      syncSubmitDisabledStates();
+    }
+
+    function syncTravelToUsa() {
+      const selectedTravelToUsa = getSelectedValue("travel_to_usa");
+      const shouldShowVisa = selectedTravelToUsa === "si";
+      toggleDynamicBlock(visaBlock, shouldShowVisa);
+      if (!shouldShowVisa) visaExpirationDateInput.value = "";
+      syncSubmitDisabledStates();
+    }
+
+    function syncTravelAdvance() {
+      const advance = getSelectedValue("advance_required");
+      const showFields = advance === "si";
+      toggleDynamicBlock(travelAdvanceFieldsBlock, showFields);
+      if (!showFields) {
+        advanceAmountInput.value = "";
+        advanceCurrencySelect.value = "";
+      }
+      syncSubmitDisabledStates();
+    }
+
+    function selectOptionText(selectEl) {
+      if (!selectEl || !selectEl.options.length) return "—";
+      const opt = selectEl.options[selectEl.selectedIndex];
+      return opt ? opt.text.trim() : "—";
+    }
+
+    function formatDateDisplay(isoDate) {
+      if (!isoDate) return "—";
+      const d = new Date(`${isoDate}T12:00:00`);
+      if (Number.isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function yesNoLabel(value) {
+      if (value === "si") return "Sí";
+      if (value === "no") return "No";
+      return "—";
+    }
+
+    function tripTypeItineraryLabel() {
+      const map = { one_way: "Solo ida", round_trip: "Ida y vuelta", multi: "Multi-destino" };
+      return map[tripType] || tripType || "—";
+    }
+
+    function collectItinerarySummary() {
+      const segments = [...document.querySelectorAll(".segment-card")].map((card) => {
+        const idx = card.dataset.index;
+        const flight = document.getElementById(`chk-flight-${idx}`)?.checked;
+        const car = document.getElementById(`chk-car-${idx}`)?.checked;
+        const hotel = document.getElementById(`chk-hotel-${idx}`)?.checked;
+        const services = [];
+        if (flight) services.push("Vuelo");
+        if (car) services.push("Auto de renta");
+        if (hotel) services.push("Hotel");
+        return {
+          segmentNumber: idx,
+          origin: document.getElementById(`origin-${idx}`)?.value?.trim() || "",
+          destination: document.getElementById(`destination-${idx}`)?.value?.trim() || "",
+          date: document.getElementById(`date-${idx}`)?.value || "",
+          services: services.length ? services.join(", ") : "Ninguno",
+        };
+      });
+      return {
+        itineraryType: tripTypeItineraryLabel(),
+        segments,
+      };
+    }
+
+    function buildAssignmentSummaryString() {
+      const t = getSelectedValue("assignment_type");
+      if (t === "centro_costos") return `Centro de costos – ${selectOptionText(chargeCostCenterSelect)}`;
+      if (t === "proyecto") return `Proyecto – ${projectNumberInput.value.trim()}`;
+      return "";
+    }
+
+    function buildItinerarySummaryString() {
+      const summary = collectItinerarySummary();
+      const lines = [`Tipo: ${summary.itineraryType}`];
+      summary.segments.forEach((s) => {
+        lines.push(`Tramo ${s.segmentNumber}: ${s.origin} → ${s.destination} (${formatDateDisplay(s.date)}); servicios: ${s.services}`);
+      });
+      return lines.join("\n");
+    }
+
+    function buildFormPayload() {
+      const chargeType = getSelectedValue("assignment_type");
+      const travelType = getSelectedValue("travel_type");
+      const advance = getSelectedValue("advance_required");
+      const itinerary = collectItinerarySummary();
+
+      return {
+        applicant: {
+          fullName: fullNameInput.value.trim(),
+          corporateEmail: corporateEmailInput.value.trim(),
+          jobPosition: jobPositionInput.value.trim(),
+          costCenter: costCenterSelect.value,
+          costCenterLabel: selectOptionText(costCenterSelect),
+          department: departmentSelect.value,
+          departmentLabel: selectOptionText(departmentSelect),
+        },
+        travel: {
+          departureDate: departureDateInput.value,
+          departureDateFormatted: formatDateDisplay(departureDateInput.value),
+          returnDate: returnDateInput.value,
+          returnDateFormatted: formatDateDisplay(returnDateInput.value),
+          purpose: travelPurposeTextarea.value.trim(),
+          travelType,
+          travelTypeLabel: travelType === "internacional" ? "Internacional" : travelType === "nacional" ? "Nacional" : travelType,
+          passportExpiration: passportExpirationDateInput.value || null,
+          passportExpirationFormatted: passportExpirationDateInput.value ? formatDateDisplay(passportExpirationDateInput.value) : null,
+          travelToUSA: getSelectedValue("travel_to_usa") || null,
+          visaExpiration: visaExpirationDateInput.value || null,
+          visaExpirationFormatted: visaExpirationDateInput.value ? formatDateDisplay(visaExpirationDateInput.value) : null,
+        },
+        travelAssignment: {
+          chargeType,
+          chargeTypeLabel: chargeType === "centro_costos" ? "Centro de costos" : chargeType === "proyecto" ? "Proyecto" : chargeType,
+          chargeCostCenter: chargeType === "centro_costos" ? chargeCostCenterSelect.value : null,
+          chargeCostCenterLabel: chargeType === "centro_costos" ? selectOptionText(chargeCostCenterSelect) : null,
+          projectNumber: chargeType === "proyecto" ? projectNumberInput.value.trim() : null,
+        },
+        itinerary,
+        hrAndAdditional: {
+          travelInsurance: getSelectedValue("insurance"),
+          travelInsuranceLabel: yesNoLabel(getSelectedValue("insurance")),
+          travelAdvance: advance,
+          travelAdvanceLabel: yesNoLabel(advance),
+          advanceAmount: advance === "si" ? advanceAmountInput.value : null,
+          advanceCurrency: advance === "si" ? advanceCurrencySelect.value : null,
+          vacationDuringTrip: getSelectedValue("vacation"),
+          vacationDuringTripLabel: yesNoLabel(getSelectedValue("vacation")),
+          specialRequirements: specialRequirementsTextarea.value.trim() || null,
+        },
+      };
+    }
+
+    function renderSummaryPair(label, valueHtml) {
+      return `<dt class="col-sm-4 col-lg-3">${escapeHtml(label)}</dt><dd class="col-sm-8 col-lg-9">${valueHtml}</dd>`;
+    }
+
+    function renderFinalSummary() {
+      const data = buildFormPayload();
+      const segs = data.itinerary.segments
+        .map((s) => `<li class="mb-1"><strong>Tramo ${escapeHtml(String(s.segmentNumber))}:</strong> ${escapeHtml(s.origin)} → ${escapeHtml(s.destination)} (${escapeHtml(formatDateDisplay(s.date))}) — <span class="text-muted">${escapeHtml(s.services)}</span></li>`)
+        .join("");
+      const advanceDetail = data.hrAndAdditional.travelAdvance === "si" && data.hrAndAdditional.advanceAmount
+        ? `${data.hrAndAdditional.advanceAmount} ${data.hrAndAdditional.advanceCurrency || ""}`.trim()
+        : "No aplica";
+      const assignmentValue = data.travelAssignment.chargeType === "centro_costos"
+        ? data.travelAssignment.chargeCostCenterLabel || "—"
+        : data.travelAssignment.projectNumber || "—";
+      const specialHtml = data.hrAndAdditional.specialRequirements
+        ? escapeHtml(data.hrAndAdditional.specialRequirements)
+        : "<span class=\"text-muted\">—</span>";
+
+      finalSummaryContainer.innerHTML = `
+        <div class="card border-0 bg-light-subtle mb-3 summary-section">
+          <div class="card-body">
+            <h3 class="h6 mb-3">1. Applicant Information</h3>
+            <dl class="row summary-dl small g-2 mb-0">
+              ${renderSummaryPair("Nombre", escapeHtml(data.applicant.fullName))}
+              ${renderSummaryPair("Correo", escapeHtml(data.applicant.corporateEmail))}
+              ${renderSummaryPair("Puesto", escapeHtml(data.applicant.jobPosition))}
+              ${renderSummaryPair("Centro de costos", escapeHtml(data.applicant.costCenterLabel))}
+              ${renderSummaryPair("Departamento", escapeHtml(data.applicant.departmentLabel))}
+            </dl>
+          </div>
+        </div>
+        <div class="card border-0 bg-light-subtle mb-3 summary-section">
+          <div class="card-body">
+            <h3 class="h6 mb-3">2. Travel Information</h3>
+            <dl class="row summary-dl small g-2 mb-0">
+              ${renderSummaryPair("Fecha de salida", escapeHtml(data.travel.departureDateFormatted))}
+              ${renderSummaryPair("Fecha de regreso", escapeHtml(data.travel.returnDateFormatted))}
+              ${renderSummaryPair("Propósito del viaje", escapeHtml(data.travel.purpose))}
+              ${renderSummaryPair("Tipo de viaje", escapeHtml(data.travel.travelTypeLabel))}
+            </dl>
+          </div>
+        </div>
+        <div class="card border-0 bg-light-subtle mb-3 summary-section">
+          <div class="card-body">
+            <h3 class="h6 mb-3">3. Travel Assignment</h3>
+            <dl class="row summary-dl small g-2 mb-0">
+              ${renderSummaryPair("Tipo", escapeHtml(data.travelAssignment.chargeTypeLabel))}
+              ${renderSummaryPair("Valor", escapeHtml(assignmentValue))}
+            </dl>
+          </div>
+        </div>
+        <div class="card border-0 bg-light-subtle mb-3 summary-section">
+          <div class="card-body">
+            <h3 class="h6 mb-3">4. Itinerary</h3>
+            <p class="small text-muted mb-2">Tipo de itinerario: <strong>${escapeHtml(data.itinerary.itineraryType)}</strong></p>
+            <ul class="list-unstyled small mb-0">${segs || "<li>Sin tramos</li>"}</ul>
+          </div>
+        </div>
+        <div class="card border-0 bg-light-subtle summary-section">
+          <div class="card-body">
+            <h3 class="h6 mb-3">5. HR &amp; Additional Details</h3>
+            <dl class="row summary-dl small g-2 mb-0">
+              ${renderSummaryPair("Seguro de viaje/vida", escapeHtml(data.hrAndAdditional.travelInsuranceLabel))}
+              ${renderSummaryPair("Anticipo", escapeHtml(data.hrAndAdditional.travelAdvanceLabel))}
+              ${renderSummaryPair("Monto / moneda", escapeHtml(advanceDetail))}
+              ${renderSummaryPair("Vacaciones en el viaje", escapeHtml(data.hrAndAdditional.vacationDuringTripLabel))}
+              ${renderSummaryPair("Requerimientos especiales", specialHtml)}
+            </dl>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return "";
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function validateAllSteps() {
+      const savedStep = currentStep;
+      const order = [1, 2, 3, 4];
+      for (let i = 0; i < order.length; i += 1) {
+        currentStep = order[i];
+        if (!validateCurrentStep()) {
+          showStep(currentStep);
+          return false;
+        }
+      }
+      currentStep = savedStep;
+      return true;
+    }
+
+    function collectFormData() {
+      syncSubmitDisabledStates();
+      const formData = new FormData(travelForm);
+      formData.append("assignment_summary", buildAssignmentSummaryString());
+      formData.append("itinerary_summary", buildItinerarySummaryString());
+      formData.append("_subject", "Solicitud de viaje FFT México");
+      return formData;
+    }
+
+    function formDataToLoggableObject(formData) {
+      const out = {};
+      formData.forEach((value, key) => {
+        if (Object.prototype.hasOwnProperty.call(out, key)) {
+          if (!Array.isArray(out[key])) out[key] = [out[key]];
+          out[key].push(value);
+        } else {
+          out[key] = value;
+        }
+      });
+      return out;
+    }
+
+    function showSubmitSuccess() {
+      const step5Body = document.getElementById("step5Body");
+      step5Body.innerHTML = `
+        <div class="text-center py-4 px-2">
+          <div class="mb-3 text-success"><i class="bi bi-check-circle-fill" style="font-size: 3rem;" aria-hidden="true"></i></div>
+          <h2 class="h4 mb-2">Solicitud enviada</h2>
+          <p class="text-muted mb-4">Tu información fue recibida correctamente. El equipo correspondiente dará seguimiento a tu solicitud.</p>
+          <button type="button" class="btn btn-primary" id="btnNewRequestReload">Nueva solicitud</button>
+        </div>
+      `;
+      document.getElementById("btnNewRequestReload").addEventListener("click", () => { window.location.reload(); });
+      btnPrev.disabled = true;
+      btnNext.classList.add("d-none");
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      if (!validateAllSteps()) return;
+
+      const submitBtn = document.getElementById("btnSubmitRequest");
+      const defaultLabel = submitBtn ? submitBtn.textContent : "Enviar solicitud";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enviando solicitud...";
+      }
+
+      try {
+        const formData = collectFormData();
+        console.log("[TravelRequest] Payload (simulación / registro)", JSON.stringify(formDataToLoggableObject(formData), null, 2));
+
+        const response = await fetch(travelForm.action, {
+          method: "POST",
+          body: formData,
+          headers: { Accept: "application/json" },
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch {
+          data = {};
+        }
+
+        if (response.ok) {
+          showSubmitSuccess();
+        } else {
+          const msg = typeof data.error === "string"
+            ? data.error
+            : (Array.isArray(data.errors) && data.errors.length
+              ? data.errors.map((e) => (typeof e === "string" ? e : e.message || "")).filter(Boolean).join(" ")
+              : "No se pudo enviar la solicitud. Intenta de nuevo en unos minutos.");
+          showValidationError(msg || "Error al enviar.");
+          stepValidationMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } catch {
+        showValidationError("Error de red. Verifica tu conexión e intenta de nuevo.");
+        stepValidationMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } finally {
+        const b = document.getElementById("btnSubmitRequest");
+        if (b) {
+          b.disabled = false;
+          b.textContent = defaultLabel;
+        }
+      }
+    }
+
+    function renderIndicator() {
+      stepIndicator.innerHTML = "";
+      for (let i = 1; i <= totalSteps; i += 1) {
+        const circle = document.createElement("span");
+        circle.className = "circle";
+        if (i < currentStep) circle.classList.add("completed");
+        if (i === currentStep) circle.classList.add("active");
+        circle.textContent = i;
+        stepIndicator.appendChild(circle);
+        if (i < totalSteps) {
+          const line = document.createElement("span");
+          line.className = "line";
+          if (i < currentStep) line.classList.add("completed");
+          stepIndicator.appendChild(line);
+        }
+      }
+      stepLabel.textContent = `Paso ${currentStep} de ${totalSteps}`;
+    }
+
+    function showStep(stepNumber) {
+      steps.forEach((step) => step.classList.remove("active"));
+      document.querySelector(`.form-step[data-step="${stepNumber}"]`).classList.add("active");
+      btnPrev.disabled = stepNumber === 1;
+      const isLastStep = stepNumber === totalSteps;
+      btnNext.classList.toggle("d-none", isLastStep);
+      btnNext.textContent = "Next →";
+      if (isLastStep) renderFinalSummary();
+      renderIndicator();
+      stepValidationMessage.classList.remove("show");
+      stepValidationMessage.textContent = "";
+    }
+
+    function showValidationError(message) {
+      stepValidationMessage.textContent = message;
+      stepValidationMessage.classList.add("show");
+    }
+
+    function validateCurrentStep() {
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (currentStep === 1) {
+        if (!fullNameInput.value.trim()) {
+          showValidationError("Captura el nombre completo del solicitante.");
+          return false;
+        }
+        if (!corporateEmailInput.value.trim() || !emailPattern.test(corporateEmailInput.value.trim())) {
+          showValidationError("Captura un correo corporativo válido.");
+          return false;
+        }
+        if (!jobPositionInput.value.trim()) {
+          showValidationError("Captura el puesto del solicitante.");
+          return false;
+        }
+        if (!costCenterSelect.value) {
+          showValidationError("Selecciona el centro de costos del solicitante.");
+          return false;
+        }
+        if (!departmentSelect.value) {
+          showValidationError("Selecciona el departamento.");
+          return false;
+        }
+        return true;
+      }
+
+      if (currentStep === 2) {
+        const departure = departureDateInput.value;
+        const returnD = returnDateInput.value;
+        const purpose = travelPurposeTextarea.value.trim();
+        const selectedChargeType = getSelectedValue("assignment_type");
+        const selectedTravelType = getSelectedValue("travel_type");
+        const selectedTravelToUsa = getSelectedValue("travel_to_usa");
+
+        if (!departure) {
+          showValidationError("Indica la fecha de salida.");
+          return false;
+        }
+        if (!returnD) {
+          showValidationError("Indica la fecha de regreso.");
+          return false;
+        }
+        if (returnD < departure) {
+          showValidationError("La fecha de regreso no puede ser anterior a la fecha de salida.");
+          return false;
+        }
+        if (purpose.length < 10) {
+          showValidationError("El propósito del viaje debe tener al menos 10 caracteres.");
+          return false;
+        }
+        if (!selectedChargeType) {
+          showValidationError("Indica a dónde se cargará el viaje.");
+          return false;
+        }
+        if (selectedChargeType === "centro_costos" && !chargeCostCenterSelect.value) {
+          showValidationError("Selecciona el centro de costos para cargar el viaje.");
+          return false;
+        }
+        if (selectedChargeType === "proyecto" && !projectNumberInput.value.trim()) {
+          showValidationError("Captura el número de proyecto.");
+          return false;
+        }
+        if (!selectedTravelType) {
+          showValidationError("Selecciona el tipo de viaje (nacional o internacional).");
+          return false;
+        }
+        if (selectedTravelType === "internacional") {
+          if (!passportExpirationDateInput.value) {
+            showValidationError("Captura la vigencia de pasaporte.");
+            return false;
+          }
+          if (!selectedTravelToUsa) {
+            showValidationError("Indica si el viaje internacional es a Estados Unidos.");
+            return false;
+          }
+          if (selectedTravelToUsa === "si" && !visaExpirationDateInput.value) {
+            showValidationError("Captura la vigencia de visa.");
+            return false;
+          }
+        }
+        return true;
+      }
+
+      if (currentStep === 3) {
+        if (!tripType) {
+          showValidationError("Selecciona un tipo de viaje para continuar.");
+          return false;
+        }
+        const segments = [...document.querySelectorAll(".segment-card")];
+        if (segments.length === 0) {
+          showValidationError("Agrega al menos un tramo en el itinerario.");
+          return false;
+        }
+        for (const segment of segments) {
+          const idx = segment.dataset.index;
+          const origin = document.getElementById(`origin-${idx}`).value.trim();
+          const destination = document.getElementById(`destination-${idx}`).value.trim();
+          const date = document.getElementById(`date-${idx}`).value.trim();
+          if (!origin || !destination || !date) {
+            showValidationError("Completa origen, destino y fecha en todos los tramos.");
+            return false;
+          }
+        }
+        return true;
+      }
+
+      if (currentStep === 4) {
+        const insurance = getSelectedValue("insurance");
+        const advance = getSelectedValue("advance_required");
+        const vacation = getSelectedValue("vacation");
+
+        if (!insurance) {
+          showValidationError("Indica si cuenta con seguro de viaje o de vida.");
+          return false;
+        }
+        if (!advance) {
+          showValidationError("Indica si requiere anticipo para gastos foráneos.");
+          return false;
+        }
+        if (advance === "si") {
+          const amountRaw = advanceAmountInput.value.trim();
+          const amountNum = parseFloat(amountRaw);
+          if (!amountRaw || Number.isNaN(amountNum) || amountNum <= 0) {
+            showValidationError("Captura un monto aproximado válido para el anticipo.");
+            return false;
+          }
+          if (!advanceCurrencySelect.value) {
+            showValidationError("Selecciona la moneda del anticipo.");
+            return false;
+          }
+        }
+        if (!vacation) {
+          showValidationError("Indica si tomará vacaciones durante el viaje.");
+          return false;
+        }
+        return true;
+      }
+
+      return true;
+    }
+
+    function toggleService(idx, service) {
+      const chk = document.getElementById(`chk-${service}-${idx}`);
+      const panel = document.getElementById(`panel-${service}-${idx}`);
+      const toggle = document.getElementById(`toggle-${service}-${idx}`);
+      if (chk.checked) {
+        panel.classList.add("visible");
+        toggle.classList.add(`active-${service}`);
+      } else {
+        panel.classList.remove("visible");
+        toggle.classList.remove("active-flight", "active-car", "active-hotel");
+      }
+      syncSubmitDisabledStates();
+    }
+
+    function toggleRoundTrip(idx) {
+      const roundtripCheckbox = document.getElementById(`flight-roundtrip-${idx}`);
+      const returnGroup = document.getElementById(`flight-return-group-${idx}`);
+      returnGroup.classList.toggle("d-none", !roundtripCheckbox.checked);
+    }
+
+    function addSegment(isRoundTrip = false) {
+      segmentCount += 1;
+      const idx = segmentCount;
+      const removeButton = tripType === "multi" && idx > 1
+        ? `<button class="btn-remove-segment" type="button" onclick="removeSegment(${idx})">Eliminar</button>`
+        : "";
+      const roundTripNote = isRoundTrip
+        ? `<div class="alert alert-info py-2 small mb-3">En "Ida y Vuelta", activa "Vuelo redondo" para indicar fecha de regreso.</div>`
+        : "";
+
+      const card = document.createElement("article");
+      card.className = "segment-card";
+      card.id = `segment-${idx}`;
+      card.dataset.index = idx;
+      card.innerHTML = `
+        ${roundTripNote}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h6 mb-0">Tramo ${idx}</h3>
+          ${removeButton}
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Ciudad Origen</label>
+            <input class="form-control" type="text" id="origin-${idx}" name="segment_${idx}_origin" placeholder="Ej: Monterrey">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Ciudad Destino</label>
+            <input class="form-control" type="text" id="destination-${idx}" name="segment_${idx}_destination" placeholder="Ej: Ciudad de México">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Fecha del Tramo</label>
+            <input class="form-control" type="date" id="date-${idx}" name="segment_${idx}_date">
+          </div>
+        </div>
+
+        <hr>
+        <p class="text-uppercase small fw-bold text-muted mb-2">Servicios requeridos</p>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <label class="service-toggle" id="toggle-flight-${idx}">
+            <input type="checkbox" class="form-check-input me-2" id="chk-flight-${idx}" name="segment_${idx}_service_flight" value="yes" onchange="toggleService(${idx}, 'flight')">✈️ Vuelo
+          </label>
+          <label class="service-toggle" id="toggle-car-${idx}">
+            <input type="checkbox" class="form-check-input me-2" id="chk-car-${idx}" name="segment_${idx}_service_car" value="yes" onchange="toggleService(${idx}, 'car')">🚗 Auto de Renta
+          </label>
+          <label class="service-toggle" id="toggle-hotel-${idx}">
+            <input type="checkbox" class="form-check-input me-2" id="chk-hotel-${idx}" name="segment_${idx}_service_hotel" value="yes" onchange="toggleService(${idx}, 'hotel')">🏨 Hotel
+          </label>
+        </div>
+
+        <div class="service-panel" id="panel-flight-${idx}">
+          <div class="service-panel-title">✈️ Detalles del Vuelo</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Origen Vuelo</label>
+              <input class="form-control" type="text" id="flight-origin-${idx}" name="segment_${idx}_flight_origin">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Destino Vuelo</label>
+              <input class="form-control" type="text" id="flight-dest-${idx}" name="segment_${idx}_flight_destination">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fecha de Ida</label>
+              <input class="form-control" type="date" id="flight-date-${idx}" name="segment_${idx}_flight_departure_date">
+            </div>
+            <div class="col-md-6 d-none" id="flight-return-group-${idx}">
+              <label class="form-label">Fecha de Regreso</label>
+              <input class="form-control" type="date" id="flight-return-date-${idx}" name="segment_${idx}_flight_return_date">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="flight-roundtrip-${idx}" name="segment_${idx}_flight_roundtrip" value="yes" onchange="toggleRoundTrip(${idx})">
+                <label class="form-check-label" for="flight-roundtrip-${idx}">Vuelo redondo (ida y vuelta)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-panel" id="panel-car-${idx}">
+          <div class="service-panel-title">🚗 Detalles del Auto de Renta</div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Fecha Pickup</label><input class="form-control" type="date" id="car-pickup-date-${idx}" name="segment_${idx}_car_pickup_date"></div>
+            <div class="col-md-6"><label class="form-label">Fecha Dropoff</label><input class="form-control" type="date" id="car-dropoff-date-${idx}" name="segment_${idx}_car_dropoff_date"></div>
+            <div class="col-md-6"><label class="form-label">Ubicación Pickup</label><input class="form-control" type="text" id="car-pickup-loc-${idx}" name="segment_${idx}_car_pickup_location"></div>
+            <div class="col-md-6"><label class="form-label">Ubicación Dropoff</label><input class="form-control" type="text" id="car-dropoff-loc-${idx}" name="segment_${idx}_car_dropoff_location"></div>
+            <div class="col-md-6">
+              <label class="form-label">Tipo de Vehículo</label>
+              <select class="form-select" id="car-type-${idx}" name="segment_${idx}_car_vehicle_type">
+                <option value="">Seleccionar...</option>
+                <option value="compact">Compacto</option>
+                <option value="sedan">Sedán</option>
+                <option value="suv">SUV</option>
+                <option value="van">Van</option>
+                <option value="pickup">Pickup</option>
+              </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">País Emisor de Licencia</label><input class="form-control" type="text" id="car-license-country-${idx}" name="segment_${idx}_car_license_country"></div>
+          </div>
+        </div>
+
+        <div class="service-panel" id="panel-hotel-${idx}">
+          <div class="service-panel-title">🏨 Detalles del Hotel</div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Ciudad</label><input class="form-control" type="text" id="hotel-city-${idx}" name="segment_${idx}_hotel_city"></div>
+            <div class="col-md-6"><label class="form-label">Hotel Preferido (opcional)</label><input class="form-control" type="text" id="hotel-preferred-${idx}" name="segment_${idx}_hotel_preferred"></div>
+            <div class="col-md-6"><label class="form-label">Fecha Check-in</label><input class="form-control" type="date" id="hotel-checkin-${idx}" name="segment_${idx}_hotel_checkin"></div>
+            <div class="col-md-6"><label class="form-label">Fecha Check-out</label><input class="form-control" type="date" id="hotel-checkout-${idx}" name="segment_${idx}_hotel_checkout"></div>
+          </div>
+        </div>
+      `;
+
+      segmentsContainer.appendChild(card);
+
+      const originInput = document.getElementById(`origin-${idx}`);
+      const destinationInput = document.getElementById(`destination-${idx}`);
+      const dateInput = document.getElementById(`date-${idx}`);
+      originInput.addEventListener("input", () => {
+        const flightOrigin = document.getElementById(`flight-origin-${idx}`);
+        if (flightOrigin && !flightOrigin.dataset.edited) flightOrigin.value = originInput.value;
+      });
+      destinationInput.addEventListener("input", () => {
+        const flightDestination = document.getElementById(`flight-dest-${idx}`);
+        const hotelCity = document.getElementById(`hotel-city-${idx}`);
+        if (flightDestination && !flightDestination.dataset.edited) flightDestination.value = destinationInput.value;
+        if (hotelCity && !hotelCity.dataset.edited) hotelCity.value = destinationInput.value;
+      });
+      dateInput.addEventListener("input", () => {
+        const flightDate = document.getElementById(`flight-date-${idx}`);
+        const carPickup = document.getElementById(`car-pickup-date-${idx}`);
+        const checkin = document.getElementById(`hotel-checkin-${idx}`);
+        if (flightDate && !flightDate.dataset.edited) flightDate.value = dateInput.value;
+        if (carPickup && !carPickup.dataset.edited) carPickup.value = dateInput.value;
+        if (checkin && !checkin.dataset.edited) checkin.value = dateInput.value;
+      });
+
+      [`flight-origin-${idx}`, `flight-dest-${idx}`, `hotel-city-${idx}`, `flight-date-${idx}`, `car-pickup-date-${idx}`, `hotel-checkin-${idx}`]
+        .forEach((id) => {
+          const field = document.getElementById(id);
+          field.addEventListener("input", () => { field.dataset.edited = "true"; });
+        });
+
+      if (isRoundTrip) {
+        const chk = document.getElementById(`chk-flight-${idx}`);
+        chk.checked = true;
+        toggleService(idx, "flight");
+      }
+      syncSubmitDisabledStates();
+    }
+
+    function removeSegment(idx) {
+      const element = document.getElementById(`segment-${idx}`);
+      if (element) element.remove();
+      syncSubmitDisabledStates();
+    }
+
+    window.toggleService = toggleService;
+    window.toggleRoundTrip = toggleRoundTrip;
+    window.removeSegment = removeSegment;
+
+    fullNameInput.addEventListener("input", () => {
+      fullNameInput.value = fullNameInput.value.toUpperCase();
+    });
+
+    assignmentTypeInputs.forEach((input) => {
+      input.addEventListener("change", syncTravelChargeType);
+    });
+
+    travelTypeInputs.forEach((input) => {
+      input.addEventListener("change", syncTravelType);
+    });
+
+    travelToUsaInputs.forEach((input) => {
+      input.addEventListener("change", syncTravelToUsa);
+    });
+
+    [
+      fullNameInput,
+      corporateEmailInput,
+      jobPositionInput,
+      costCenterSelect,
+      departmentSelect,
+      departureDateInput,
+      returnDateInput,
+      travelPurposeTextarea,
+      chargeCostCenterSelect,
+      projectNumberInput,
+      passportExpirationDateInput,
+      visaExpirationDateInput,
+      advanceAmountInput,
+      advanceCurrencySelect,
+      specialRequirementsTextarea
+    ].forEach((field) => {
+      field.addEventListener("input", () => {
+        if (stepValidationMessage.classList.contains("show")) {
+          stepValidationMessage.classList.remove("show");
+          stepValidationMessage.textContent = "";
+        }
+      });
+      field.addEventListener("change", () => {
+        if (stepValidationMessage.classList.contains("show")) {
+          stepValidationMessage.classList.remove("show");
+          stepValidationMessage.textContent = "";
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="assignment_type"], input[name="travel_type"], input[name="travel_to_usa"], input[name="insurance"], input[name="advance_required"], input[name="vacation"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (stepValidationMessage.classList.contains("show")) {
+          stepValidationMessage.classList.remove("show");
+          stepValidationMessage.textContent = "";
+        }
+      });
+    });
+
+    syncTravelChargeType();
+    syncTravelType();
+    syncTravelToUsa();
+    syncTravelAdvance();
+    syncSubmitDisabledStates();
+
+    tripTypeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        tripType = button.dataset.type;
+        tripTypeButtons.forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+        segmentsWrapper.classList.remove("d-none");
+        segmentsContainer.innerHTML = "";
+        segmentCount = 0;
+
+        if (tripType === "one_way") {
+          addSegment(false);
+          btnAddSegment.classList.add("d-none");
+        } else if (tripType === "round_trip") {
+          addSegment(true);
+          btnAddSegment.classList.add("d-none");
+        } else {
+          addSegment(false);
+          btnAddSegment.classList.remove("d-none");
+        }
+        if (hiddenItineraryTripType) {
+          hiddenItineraryTripType.value = tripType;
+          hiddenItineraryTripType.disabled = false;
+        }
+        syncSubmitDisabledStates();
+      });
+    });
+
+    btnAddSegment.addEventListener("click", () => addSegment(false));
+
+    btnPrev.addEventListener("click", () => {
+      if (currentStep > 1) {
+        currentStep -= 1;
+        showStep(currentStep);
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (!validateCurrentStep()) return;
+      if (currentStep < totalSteps) {
+        currentStep += 1;
+        showStep(currentStep);
+      }
+    });
+
+    document.querySelectorAll('input[name="advance_required"]').forEach((input) => {
+      input.addEventListener("change", syncTravelAdvance);
+    });
+
+    travelForm.addEventListener("submit", handleSubmit);
+
+    showStep(currentStep);
+  </script>
+</body>
+</html>
