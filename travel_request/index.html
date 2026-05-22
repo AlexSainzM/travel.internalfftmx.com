@@ -308,8 +308,8 @@
 
             <div class="card border-0 bg-light-subtle mb-3">
               <div class="card-body">
-                <h3 class="h6 mb-3">Anticipo</h3>
-                <label class="form-label d-block mb-2">¿Requiere anticipo para gastos foráneos? <span class="text-danger">*</span></label>
+                <h3 class="h6 mb-3">Anticipo para Recurso Foráneo</h3>
+                <label class="form-label d-block mb-2">¿REQUIERE ANTICIPO PARA RECURSO FORANEO? <span class="text-danger">*</span></label>
                 <div class="d-flex flex-wrap gap-4">
                   <div class="form-check">
                     <input class="form-check-input" type="radio" name="advance_required" id="travelAdvanceYes" value="si">
@@ -321,19 +321,61 @@
                   </div>
                 </div>
                 <div id="travelAdvanceFieldsBlock" class="dynamic-block">
-                  <div class="row g-3">
-                    <div class="col-md-6">
-                      <label for="advanceAmount" class="form-label">Monto aproximado <span class="text-danger">*</span></label>
-                      <input type="number" class="form-control" id="advanceAmount" name="advance_amount" min="0" step="0.01" placeholder="0.00">
+                  <label for="advanceDays" class="form-label">(según # días de viaje) <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="advanceDays" name="advance_days" inputmode="numeric" placeholder="Ej: 5" disabled>
+                </div>
+              </div>
+            </div>
+
+            <div class="card border-0 bg-light-subtle mb-3">
+              <div class="card-body">
+                <h3 class="h6 mb-3">Contabilidad</h3>
+                <label class="form-label d-block mb-2">¿REQUIERE ANTICIPO DE GASTOS DE VIAJE Y TRANSPORTE? <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="accounting_advance_required" id="accountingAdvanceYes" value="si">
+                    <label class="form-check-label" for="accountingAdvanceYes">Sí</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="accounting_advance_required" id="accountingAdvanceNo" value="no">
+                    <label class="form-check-label" for="accountingAdvanceNo">No</label>
+                  </div>
+                </div>
+                <div id="accountingExpenseBreakdownBlock" class="dynamic-block dynamic-block-accounting">
+                  <p class="small text-muted mb-2">Indica el monto estimado por concepto (opcional).</p>
+                  <div class="accounting-expense-grid">
+                    <div class="accounting-expense-item">
+                      <label for="accountingBus" class="form-label">AUTOBUS</label>
+                      <input type="number" class="form-control" id="accountingBus" name="accounting_bus" min="0" step="0.01" placeholder="0.00" disabled>
                     </div>
-                    <div class="col-md-6">
-                      <label for="advanceCurrency" class="form-label">Moneda <span class="text-danger">*</span></label>
-                      <select class="form-select" id="advanceCurrency" name="advance_currency">
-                        <option value="">Selecciona...</option>
-                        <option value="MXN">MXN</option>
-                        <option value="USD">USD</option>
-                        <option value="EUR">EUR</option>
-                      </select>
+                    <div class="accounting-expense-item">
+                      <label for="accountingTaxi" class="form-label">TAXI</label>
+                      <input type="number" class="form-control" id="accountingTaxi" name="accounting_taxi" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                    <div class="accounting-expense-item">
+                      <label for="accountingLuggage" class="form-label">EQUIPAJE</label>
+                      <input type="number" class="form-control" id="accountingLuggage" name="accounting_luggage" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                    <div class="accounting-expense-item">
+                      <label for="accountingLaundry" class="form-label">LAVANDERIA</label>
+                      <input type="number" class="form-control" id="accountingLaundry" name="accounting_laundry" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                    <div class="accounting-expense-item">
+                      <label for="accountingParking" class="form-label">ESTACIONAMIENTO</label>
+                      <input type="number" class="form-control" id="accountingParking" name="accounting_parking" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                    <div class="accounting-expense-item">
+                      <label for="accountingGasoline" class="form-label">GASOLINA</label>
+                      <input type="number" class="form-control" id="accountingGasoline" name="accounting_gasoline" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                    <div class="accounting-expense-item">
+                      <label for="accountingTolls" class="form-label">CASETAS</label>
+                      <input type="number" class="form-control" id="accountingTolls" name="accounting_tolls" min="0" step="0.01" placeholder="0.00" disabled>
+                    </div>
+                    <div class="accounting-expense-item accounting-expense-other">
+                      <label for="accountingOtherDescription" class="form-label">Otros (especificar)</label>
+                      <input type="text" class="form-control mb-2" id="accountingOtherDescription" name="accounting_other_description" placeholder="Descripción" disabled>
+                      <input type="number" class="form-control" id="accountingOtherAmount" name="accounting_other_amount" min="0" step="0.01" placeholder="Monto" disabled>
                     </div>
                   </div>
                 </div>
@@ -352,6 +394,18 @@
                   <div class="form-check">
                     <input class="form-check-input" type="radio" name="vacation" id="vacationDuringTripNo" value="no">
                     <label class="form-check-label" for="vacationDuringTripNo">No</label>
+                  </div>
+                </div>
+                <div id="vacationPeriodBlock" class="dynamic-block">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="vacationStartDate" class="form-label">Fecha inicio de vacaciones <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" id="vacationStartDate" name="vacation_start_date" disabled>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="vacationEndDate" class="form-label">Fecha fin de vacaciones <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" id="vacationEndDate" name="vacation_end_date" disabled>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -435,9 +489,32 @@
     const tripTypeButtons = [...document.querySelectorAll(".trip-type-btn")];
 
     const travelAdvanceFieldsBlock = document.getElementById("travelAdvanceFieldsBlock");
-    const advanceAmountInput = document.getElementById("advanceAmount");
-    const advanceCurrencySelect = document.getElementById("advanceCurrency");
+    const advanceDaysInput = document.getElementById("advanceDays");
+    const accountingExpenseBreakdownBlock = document.getElementById("accountingExpenseBreakdownBlock");
+    const accountingBusInput = document.getElementById("accountingBus");
+    const accountingTaxiInput = document.getElementById("accountingTaxi");
+    const accountingLuggageInput = document.getElementById("accountingLuggage");
+    const accountingLaundryInput = document.getElementById("accountingLaundry");
+    const accountingParkingInput = document.getElementById("accountingParking");
+    const accountingGasolineInput = document.getElementById("accountingGasoline");
+    const accountingTollsInput = document.getElementById("accountingTolls");
+    const accountingOtherDescriptionInput = document.getElementById("accountingOtherDescription");
+    const accountingOtherAmountInput = document.getElementById("accountingOtherAmount");
+    const vacationPeriodBlock = document.getElementById("vacationPeriodBlock");
+    const vacationStartDateInput = document.getElementById("vacationStartDate");
+    const vacationEndDateInput = document.getElementById("vacationEndDate");
     const specialRequirementsTextarea = document.getElementById("specialRequirements");
+
+    const ACCOUNTING_EXPENSE_FIELDS = [
+      { name: "accounting_bus", label: "AUTOBUS", input: accountingBusInput },
+      { name: "accounting_taxi", label: "TAXI", input: accountingTaxiInput },
+      { name: "accounting_luggage", label: "EQUIPAJE", input: accountingLuggageInput },
+      { name: "accounting_laundry", label: "LAVANDERIA", input: accountingLaundryInput },
+      { name: "accounting_parking", label: "ESTACIONAMIENTO", input: accountingParkingInput },
+      { name: "accounting_gasoline", label: "GASOLINA", input: accountingGasolineInput },
+      { name: "accounting_tolls", label: "CASETAS", input: accountingTollsInput },
+      { name: "accounting_other_amount", label: "Otros", input: accountingOtherAmountInput, descriptionInput: accountingOtherDescriptionInput },
+    ];
     const finalSummaryContainer = document.getElementById("finalSummaryContainer");
 
     function toggleDynamicBlock(element, shouldShow) {
@@ -466,8 +543,19 @@
       visaExpirationDateInput.disabled = !isInternational || toUsa !== "si";
 
       const advanceReq = getSelectedValue("advance_required");
-      advanceAmountInput.disabled = advanceReq !== "si";
-      advanceCurrencySelect.disabled = advanceReq !== "si";
+      if (advanceDaysInput) advanceDaysInput.disabled = advanceReq !== "si";
+
+      const accountingAdvanceReq = getSelectedValue("accounting_advance_required");
+      const accountingFieldsEnabled = accountingAdvanceReq === "si";
+      ACCOUNTING_EXPENSE_FIELDS.forEach((field) => {
+        if (field.input) field.input.disabled = !accountingFieldsEnabled;
+        if (field.descriptionInput) field.descriptionInput.disabled = !accountingFieldsEnabled;
+      });
+
+      const vacationReq = getSelectedValue("vacation");
+      const vacationDatesEnabled = vacationReq === "si";
+      if (vacationStartDateInput) vacationStartDateInput.disabled = !vacationDatesEnabled;
+      if (vacationEndDateInput) vacationEndDateInput.disabled = !vacationDatesEnabled;
 
       document.querySelectorAll(".segment-card").forEach((card) => {
         const idx = card.dataset.index;
@@ -527,11 +615,78 @@
       const advance = getSelectedValue("advance_required");
       const showFields = advance === "si";
       toggleDynamicBlock(travelAdvanceFieldsBlock, showFields);
-      if (!showFields) {
-        advanceAmountInput.value = "";
-        advanceCurrencySelect.value = "";
+      if (!showFields && advanceDaysInput) {
+        advanceDaysInput.value = "";
       }
       syncSubmitDisabledStates();
+    }
+
+    function clearAccountingExpenseFields() {
+      ACCOUNTING_EXPENSE_FIELDS.forEach((field) => {
+        if (field.input) field.input.value = "";
+        if (field.descriptionInput) field.descriptionInput.value = "";
+      });
+    }
+
+    function syncAccountingAdvance() {
+      const accountingAdvance = getSelectedValue("accounting_advance_required");
+      const showBreakdown = accountingAdvance === "si";
+      toggleDynamicBlock(accountingExpenseBreakdownBlock, showBreakdown);
+      if (!showBreakdown) clearAccountingExpenseFields();
+      syncSubmitDisabledStates();
+    }
+
+    function clearVacationPeriodFields() {
+      if (vacationStartDateInput) vacationStartDateInput.value = "";
+      if (vacationEndDateInput) {
+        vacationEndDateInput.value = "";
+        vacationEndDateInput.removeAttribute("min");
+      }
+    }
+
+    function syncVacationPeriod() {
+      const vacation = getSelectedValue("vacation");
+      const showPeriod = vacation === "si";
+      toggleDynamicBlock(vacationPeriodBlock, showPeriod);
+      if (!showPeriod) clearVacationPeriodFields();
+      syncSubmitDisabledStates();
+    }
+
+    function syncVacationEndDateMin() {
+      if (!vacationStartDateInput || !vacationEndDateInput) return;
+      const start = vacationStartDateInput.value;
+      if (start) {
+        vacationEndDateInput.min = start;
+        if (vacationEndDateInput.value && vacationEndDateInput.value < start) {
+          vacationEndDateInput.value = "";
+        }
+      } else {
+        vacationEndDateInput.removeAttribute("min");
+      }
+    }
+
+    function parseAccountingAmount(inputEl) {
+      if (!inputEl) return null;
+      const raw = inputEl.value.trim();
+      if (!raw) return null;
+      const num = parseFloat(raw);
+      if (Number.isNaN(num) || num <= 0) return null;
+      return num;
+    }
+
+    function collectAccountingExpenseLines() {
+      const lines = [];
+      ACCOUNTING_EXPENSE_FIELDS.forEach((field) => {
+        const amount = parseAccountingAmount(field.input);
+        if (amount == null) return;
+        let label = field.label;
+        if (field.descriptionInput) {
+          const desc = field.descriptionInput.value.trim();
+          if (desc) label = `Otros (${desc})`;
+        }
+        lines.push(`${label}: ${amount}`);
+      });
+      return lines;
     }
 
     function selectOptionText(selectEl) {
@@ -602,6 +757,8 @@
       const chargeType = getSelectedValue("assignment_type");
       const travelType = getSelectedValue("travel_type");
       const advance = getSelectedValue("advance_required");
+      const accountingAdvance = getSelectedValue("accounting_advance_required");
+      const vacation = getSelectedValue("vacation");
       const itinerary = collectItinerarySummary();
 
       return {
@@ -641,10 +798,18 @@
           travelInsuranceLabel: yesNoLabel(getSelectedValue("insurance")),
           travelAdvance: advance,
           travelAdvanceLabel: yesNoLabel(advance),
-          advanceAmount: advance === "si" ? advanceAmountInput.value : null,
-          advanceCurrency: advance === "si" ? advanceCurrencySelect.value : null,
-          vacationDuringTrip: getSelectedValue("vacation"),
-          vacationDuringTripLabel: yesNoLabel(getSelectedValue("vacation")),
+          advanceDays: advance === "si" && advanceDaysInput ? advanceDaysInput.value.trim() : null,
+          accountingTravelAdvance: accountingAdvance,
+          accountingTravelAdvanceLabel: yesNoLabel(accountingAdvance),
+          accountingExpenseLines: accountingAdvance === "si" ? collectAccountingExpenseLines() : [],
+          vacationDuringTrip: vacation,
+          vacationDuringTripLabel: yesNoLabel(vacation),
+          vacationStartDate: vacation === "si" && vacationStartDateInput ? vacationStartDateInput.value : null,
+          vacationStartDateFormatted: vacation === "si" && vacationStartDateInput?.value
+            ? formatDateDisplay(vacationStartDateInput.value) : null,
+          vacationEndDate: vacation === "si" && vacationEndDateInput ? vacationEndDateInput.value : null,
+          vacationEndDateFormatted: vacation === "si" && vacationEndDateInput?.value
+            ? formatDateDisplay(vacationEndDateInput.value) : null,
           specialRequirements: specialRequirementsTextarea.value.trim() || null,
         },
       };
@@ -659,9 +824,23 @@
       const segs = data.itinerary.segments
         .map((s) => `<li class="mb-1"><strong>Tramo ${escapeHtml(String(s.segmentNumber))}:</strong> ${escapeHtml(s.origin)} → ${escapeHtml(s.destination)} (${escapeHtml(formatDateDisplay(s.date))}) — <span class="text-muted">${escapeHtml(s.services)}</span></li>`)
         .join("");
-      const advanceDetail = data.hrAndAdditional.travelAdvance === "si" && data.hrAndAdditional.advanceAmount
-        ? `${data.hrAndAdditional.advanceAmount} ${data.hrAndAdditional.advanceCurrency || ""}`.trim()
+      const advanceDetail = data.hrAndAdditional.travelAdvance === "si" && data.hrAndAdditional.advanceDays
+        ? `${data.hrAndAdditional.advanceDays} día(s)`
         : "No aplica";
+      const accountingExpenseHtml = data.hrAndAdditional.accountingTravelAdvance === "si"
+        && data.hrAndAdditional.accountingExpenseLines.length
+        ? `<ul class="list-unstyled mb-0 ps-0">${data.hrAndAdditional.accountingExpenseLines
+          .map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`
+        : (data.hrAndAdditional.accountingTravelAdvance === "si"
+          ? "<span class=\"text-muted\">Sin montos capturados</span>"
+          : "No aplica");
+      const vacationPeriodHtml = data.hrAndAdditional.vacationDuringTrip === "si"
+        && data.hrAndAdditional.vacationStartDateFormatted
+        && data.hrAndAdditional.vacationEndDateFormatted
+        ? `${escapeHtml(data.hrAndAdditional.vacationStartDateFormatted)} → ${escapeHtml(data.hrAndAdditional.vacationEndDateFormatted)}`
+        : (data.hrAndAdditional.vacationDuringTrip === "si"
+          ? "<span class=\"text-muted\">—</span>"
+          : "No aplica");
       const assignmentValue = data.travelAssignment.chargeType === "centro_costos"
         ? data.travelAssignment.chargeCostCenterLabel || "—"
         : data.travelAssignment.projectNumber || "—";
@@ -714,9 +893,12 @@
             <h3 class="h6 mb-3">5. HR &amp; Additional Details</h3>
             <dl class="row summary-dl small g-2 mb-0">
               ${renderSummaryPair("Seguro de viaje/vida", escapeHtml(data.hrAndAdditional.travelInsuranceLabel))}
-              ${renderSummaryPair("Anticipo", escapeHtml(data.hrAndAdditional.travelAdvanceLabel))}
-              ${renderSummaryPair("Monto / moneda", escapeHtml(advanceDetail))}
+              ${renderSummaryPair("Anticipo recurso foráneo", escapeHtml(data.hrAndAdditional.travelAdvanceLabel))}
+              ${renderSummaryPair("Días de anticipo", escapeHtml(advanceDetail))}
+              ${renderSummaryPair("Anticipo gastos viaje/transporte", escapeHtml(data.hrAndAdditional.accountingTravelAdvanceLabel))}
+              ${renderSummaryPair("Desglose de gastos", accountingExpenseHtml)}
               ${renderSummaryPair("Vacaciones en el viaje", escapeHtml(data.hrAndAdditional.vacationDuringTripLabel))}
+              ${renderSummaryPair("Periodo de vacaciones", vacationPeriodHtml)}
               ${renderSummaryPair("Requerimientos especiales", specialHtml)}
             </dl>
           </div>
@@ -745,12 +927,172 @@
       return true;
     }
 
-    function collectFormData() {
+    function generateRequestId() {
+      const now = new Date();
+      const pad = (n, len = 2) => String(n).padStart(len, "0");
+      const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      return `TRV-${datePart}-${timePart}-${suffix}`;
+    }
+
+    function normalizeAdvanceRequiredValue(value) {
+      if (value === "si") return "SI";
+      if (value === "no") return "NO";
+      return "";
+    }
+
+    function computeAreaFlags() {
+      const advance = getSelectedValue("advance_required");
+      const accountingAdvance = getSelectedValue("accounting_advance_required");
+      const chargeType = getSelectedValue("assignment_type");
+      const travelType = getSelectedValue("travel_type");
+      const vacation = getSelectedValue("vacation");
+      const insurance = getSelectedValue("insurance");
+      const requires_travel_management = true;
+      const requires_accounting = advance === "si"
+        || accountingAdvance === "si"
+        || chargeType === "centro_costos"
+        || chargeType === "proyecto";
+      const requires_hr = vacation === "si"
+        || travelType === "internacional"
+        || insurance === "si"
+        || insurance === "no"
+        || specialRequirementsTextarea.value.trim().length > 0;
+      return { requires_travel_management, requires_accounting, requires_hr };
+    }
+
+    function buildAreaVisibilityTags(flags) {
+      const tags = [];
+      if (flags.requires_travel_management) tags.push("TRAVEL");
+      if (flags.requires_accounting) tags.push("ACCOUNTING");
+      if (flags.requires_hr) tags.push("HR");
+      return tags.join(",");
+    }
+
+    function buildTravelManagementSummaryString() {
+      const data = buildFormPayload();
+      const lines = [
+        `Solicitante: ${data.applicant.fullName} (${data.applicant.corporateEmail})`,
+        `Viaje ${data.travel.travelTypeLabel}: ${data.travel.departureDateFormatted} → ${data.travel.returnDateFormatted}`,
+        `Propósito: ${data.travel.purpose}`,
+        `Itinerario (${data.itinerary.itineraryType}):`,
+        buildItinerarySummaryString(),
+      ];
+      return lines.join("\n");
+    }
+
+    function buildAccountingSummaryString() {
+      const advance = getSelectedValue("advance_required");
+      const accountingAdvance = getSelectedValue("accounting_advance_required");
+      const lines = [`Carga: ${buildAssignmentSummaryString()}`];
+      if (advance === "si" && advanceDaysInput) {
+        lines.push(`Anticipo recurso foráneo: SI | Días: ${advanceDaysInput.value.trim()}`);
+      } else {
+        lines.push("Anticipo recurso foráneo: NO");
+      }
+      if (accountingAdvance === "si") {
+        lines.push("Anticipo gastos viaje y transporte: SI");
+        const expenseLines = collectAccountingExpenseLines();
+        if (expenseLines.length) {
+          lines.push("Desglose:");
+          expenseLines.forEach((line) => lines.push(`  - ${line}`));
+        }
+      } else {
+        lines.push("Anticipo gastos viaje y transporte: NO");
+      }
+      return lines.join("\n");
+    }
+
+    function buildHrSummaryString() {
+      const travelType = getSelectedValue("travel_type");
+      const vacation = getSelectedValue("vacation");
+      const lines = [
+        `Seguro viaje/vida: ${yesNoLabel(getSelectedValue("insurance"))}`,
+        `Vacaciones durante el viaje: ${yesNoLabel(vacation)}`,
+      ];
+      if (vacation === "si" && vacationStartDateInput?.value && vacationEndDateInput?.value) {
+        lines.push(
+          `Periodo de vacaciones: ${formatDateDisplay(vacationStartDateInput.value)} → ${formatDateDisplay(vacationEndDateInput.value)}`
+        );
+      }
+      if (travelType === "internacional") {
+        lines.push(`Pasaporte vigente hasta: ${formatDateDisplay(passportExpirationDateInput.value)}`);
+        const toUsa = getSelectedValue("travel_to_usa");
+        lines.push(`Viaje a EE.UU.: ${yesNoLabel(toUsa)}`);
+        if (toUsa === "si") {
+          lines.push(`Visa vigente hasta: ${formatDateDisplay(visaExpirationDateInput.value)}`);
+        }
+      }
+      const advance = getSelectedValue("advance_required");
+      if (advance === "si" && advanceDaysInput) {
+        lines.push(`Anticipo recurso foráneo: SI (${advanceDaysInput.value.trim()} días)`);
+      }
+      const special = specialRequirementsTextarea.value.trim();
+      if (special) lines.push(`Requerimientos especiales: ${special}`);
+      return lines.join("\n");
+    }
+
+    function collectFormData(requestMeta) {
       syncSubmitDisabledStates();
       const formData = new FormData(travelForm);
+
+      formData.delete("advance_amount");
+      formData.delete("advance_currency");
+
+      const advanceRaw = getSelectedValue("advance_required");
+      formData.delete("advance_required");
+      const advanceNormalized = normalizeAdvanceRequiredValue(advanceRaw);
+      if (advanceNormalized) formData.append("advance_required", advanceNormalized);
+      if (advanceRaw !== "si") formData.delete("advance_days");
+
+      const accountingAdvanceRaw = getSelectedValue("accounting_advance_required");
+      formData.delete("accounting_advance_required");
+      const accountingAdvanceNormalized = normalizeAdvanceRequiredValue(accountingAdvanceRaw);
+      if (accountingAdvanceNormalized) {
+        formData.append("accounting_advance_required", accountingAdvanceNormalized);
+      }
+      const accountingPayloadFields = [
+        "accounting_bus", "accounting_taxi", "accounting_luggage", "accounting_laundry",
+        "accounting_parking", "accounting_gasoline", "accounting_tolls",
+        "accounting_other_description", "accounting_other_amount",
+      ];
+      accountingPayloadFields.forEach((key) => formData.delete(key));
+      if (accountingAdvanceRaw === "si") {
+        ACCOUNTING_EXPENSE_FIELDS.forEach((field) => {
+          const amount = parseAccountingAmount(field.input);
+          if (amount != null) formData.append(field.name, String(amount));
+          if (field.descriptionInput) {
+            const desc = field.descriptionInput.value.trim();
+            if (desc) formData.append("accounting_other_description", desc);
+          }
+        });
+      }
+
+      const vacationRaw = getSelectedValue("vacation");
+      formData.delete("vacation_start_date");
+      formData.delete("vacation_end_date");
+      if (vacationRaw === "si") {
+        if (vacationStartDateInput?.value) formData.append("vacation_start_date", vacationStartDateInput.value);
+        if (vacationEndDateInput?.value) formData.append("vacation_end_date", vacationEndDateInput.value);
+      }
+
+      const areaFlags = computeAreaFlags();
+      formData.append("request_id", requestMeta.requestId);
+      formData.append("request_created_at", requestMeta.requestCreatedAt);
+      formData.append("request_status", "submitted");
+      formData.append("request_version", "1");
+      formData.append("request_type", "new_travel_request");
+      formData.append("requires_travel_management", String(areaFlags.requires_travel_management));
+      formData.append("requires_accounting", String(areaFlags.requires_accounting));
+      formData.append("requires_hr", String(areaFlags.requires_hr));
+      formData.append("area_visibility_tags", buildAreaVisibilityTags(areaFlags));
       formData.append("assignment_summary", buildAssignmentSummaryString());
       formData.append("itinerary_summary", buildItinerarySummaryString());
-      formData.append("_subject", "Solicitud de viaje FFT México");
+      formData.append("travel_management_summary", buildTravelManagementSummaryString());
+      formData.append("accounting_summary", buildAccountingSummaryString());
+      formData.append("hr_summary", buildHrSummaryString());
+      formData.append("_subject", `Solicitud de viaje FFT México [${requestMeta.requestId}]`);
       return formData;
     }
 
@@ -794,7 +1136,11 @@
       }
 
       try {
-        const formData = collectFormData();
+        const requestMeta = {
+          requestId: generateRequestId(),
+          requestCreatedAt: new Date().toISOString(),
+        };
+        const formData = collectFormData(requestMeta);
         console.log("[TravelRequest] Payload (simulación / registro)", JSON.stringify(formDataToLoggableObject(formData), null, 2));
 
         const response = await fetch(travelForm.action, {
@@ -980,6 +1326,7 @@
       if (currentStep === 4) {
         const insurance = getSelectedValue("insurance");
         const advance = getSelectedValue("advance_required");
+        const accountingAdvance = getSelectedValue("accounting_advance_required");
         const vacation = getSelectedValue("vacation");
 
         if (!insurance) {
@@ -987,24 +1334,36 @@
           return false;
         }
         if (!advance) {
-          showValidationError("Indica si requiere anticipo para gastos foráneos.");
+          showValidationError("Indica si requiere anticipo para recurso foráneo.");
           return false;
         }
         if (advance === "si") {
-          const amountRaw = advanceAmountInput.value.trim();
-          const amountNum = parseFloat(amountRaw);
-          if (!amountRaw || Number.isNaN(amountNum) || amountNum <= 0) {
-            showValidationError("Captura un monto aproximado válido para el anticipo.");
+          const daysRaw = advanceDaysInput ? advanceDaysInput.value.trim() : "";
+          const daysNum = parseInt(daysRaw, 10);
+          if (!daysRaw || Number.isNaN(daysNum) || daysNum <= 0) {
+            showValidationError("Captura el número de días de viaje para el anticipo.");
             return false;
           }
-          if (!advanceCurrencySelect.value) {
-            showValidationError("Selecciona la moneda del anticipo.");
-            return false;
-          }
+        }
+        if (!accountingAdvance) {
+          showValidationError("Indica si requiere anticipo de gastos de viaje y transporte.");
+          return false;
         }
         if (!vacation) {
           showValidationError("Indica si tomará vacaciones durante el viaje.");
           return false;
+        }
+        if (vacation === "si") {
+          const start = vacationStartDateInput ? vacationStartDateInput.value : "";
+          const end = vacationEndDateInput ? vacationEndDateInput.value : "";
+          if (!start || !end) {
+            showValidationError("Captura la fecha de inicio y fin de vacaciones.");
+            return false;
+          }
+          if (end < start) {
+            showValidationError("La fecha fin de vacaciones no puede ser anterior a la fecha de inicio.");
+            return false;
+          }
         }
         return true;
       }
@@ -1219,8 +1578,18 @@
       projectNumberInput,
       passportExpirationDateInput,
       visaExpirationDateInput,
-      advanceAmountInput,
-      advanceCurrencySelect,
+      advanceDaysInput,
+      accountingBusInput,
+      accountingTaxiInput,
+      accountingLuggageInput,
+      accountingLaundryInput,
+      accountingParkingInput,
+      accountingGasolineInput,
+      accountingTollsInput,
+      accountingOtherDescriptionInput,
+      accountingOtherAmountInput,
+      vacationStartDateInput,
+      vacationEndDateInput,
       specialRequirementsTextarea
     ].forEach((field) => {
       field.addEventListener("input", () => {
@@ -1237,7 +1606,7 @@
       });
     });
 
-    document.querySelectorAll('input[name="assignment_type"], input[name="travel_type"], input[name="travel_to_usa"], input[name="insurance"], input[name="advance_required"], input[name="vacation"]').forEach((radio) => {
+    document.querySelectorAll('input[name="assignment_type"], input[name="travel_type"], input[name="travel_to_usa"], input[name="insurance"], input[name="advance_required"], input[name="accounting_advance_required"], input[name="vacation"]').forEach((radio) => {
       radio.addEventListener("change", () => {
         if (stepValidationMessage.classList.contains("show")) {
           stepValidationMessage.classList.remove("show");
@@ -1250,6 +1619,8 @@
     syncTravelType();
     syncTravelToUsa();
     syncTravelAdvance();
+    syncAccountingAdvance();
+    syncVacationPeriod();
     syncSubmitDisabledStates();
 
     tripTypeButtons.forEach((button) => {
@@ -1299,6 +1670,18 @@
     document.querySelectorAll('input[name="advance_required"]').forEach((input) => {
       input.addEventListener("change", syncTravelAdvance);
     });
+
+    document.querySelectorAll('input[name="accounting_advance_required"]').forEach((input) => {
+      input.addEventListener("change", syncAccountingAdvance);
+    });
+
+    document.querySelectorAll('input[name="vacation"]').forEach((input) => {
+      input.addEventListener("change", syncVacationPeriod);
+    });
+
+    if (vacationStartDateInput) {
+      vacationStartDateInput.addEventListener("change", syncVacationEndDateMin);
+    }
 
     travelForm.addEventListener("submit", handleSubmit);
 

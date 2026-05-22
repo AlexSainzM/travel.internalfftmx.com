@@ -39,6 +39,9 @@ Este diccionario define los campos actuales del formulario y su posible relevanc
 | requires_travel_management | hidden/boolean | Recomendado | SYSTEM/TRAVEL | Indica si requiere seguimiento de Travel. |
 | requires_accounting | hidden/boolean | Recomendado | SYSTEM/ACCOUNTING | Indica si requiere seguimiento de Contabilidad. |
 | requires_hr | hidden/boolean | Recomendado | SYSTEM/HR | Indica si requiere seguimiento de RH. |
+| travel_management_summary | text | Sí (SPEC-001) | TRAVEL | Resumen legible para Travel Management. |
+| accounting_summary | text | Sí (SPEC-001) | ACCOUNTING | Resumen legible para Contabilidad. |
+| hr_summary | text | Sí (SPEC-001) | HR | Resumen legible para Recursos Humanos. |
 
 ---
 
@@ -107,9 +110,10 @@ Nota: `N` representa el número de tramo generado dinámicamente.
 | Campo actual | Tipo | Obligatorio | Área | Descripción |
 |---|---:|---:|---|---|
 | insurance | radio | Sí | HR/TRAVEL | Indica si cuenta con seguro de viaje o vida. |
-| advance_required | radio | Sí | ACCOUNTING | Indica si requiere anticipo. |
-| advance_amount | number | Condicional | ACCOUNTING | Monto aproximado del anticipo. |
-| advance_currency | select | Condicional | ACCOUNTING | Moneda del anticipo. |
+| advance_required | radio | Sí | ACCOUNTING/HR | Indica si requiere anticipo (envío: SI / NO). |
+| advance_days | text | Condicional | ACCOUNTING/HR | Días de viaje para cálculo de anticipo (solo si advance_required = SI). |
+| ~~advance_amount~~ | — | Deprecado | — | Reemplazado por advance_days en SPEC-001. No enviar. |
+| ~~advance_currency~~ | — | Deprecado | — | Reemplazado por advance_days en SPEC-001. No enviar. |
 | vacation | radio | Sí | HR | Indica si tomará vacaciones durante el viaje. |
 | special_requirements | textarea | No | TRAVEL/HR/ACCOUNTING | Requerimientos especiales. |
 
@@ -125,14 +129,14 @@ Nota: `N` representa el número de tramo generado dinámicamente.
 
 ---
 
-## 9. Campos resumen recomendados
+## 9. Campos resumen (activos desde SPEC-001)
 
 | Campo | Tipo | Área | Descripción |
 |---|---:|---|---|
 | travel_management_summary | text | TRAVEL | Resumen diseñado para Travel Management. |
 | accounting_summary | text | ACCOUNTING | Resumen diseñado para Contabilidad. |
 | hr_summary | text | HR | Resumen diseñado para Recursos Humanos. |
-| requester_summary | text | GENERAL | Resumen para confirmación al solicitante. |
+| requester_summary | text | GENERAL | Resumen para confirmación al solicitante (futuro). |
 
 ---
 

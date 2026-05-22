@@ -238,6 +238,27 @@ a.breadcrumb-item {
   padding: 0.5rem 0.75rem;
 }
 
+/* ========== Contabilidad — desglose de gastos (SPEC-002) ========== */
+.dynamic-block-accounting.show {
+  max-height: 720px;
+}
+
+.accounting-expense-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.accounting-expense-other {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .accounting-expense-other {
+    grid-column: span 2;
+  }
+}
+
 /* ========== Responsive Adjustments ========== */
 @media (max-width: 768px) {
   .container {
